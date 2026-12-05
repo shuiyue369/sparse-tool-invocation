@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Query mode",
+    "description": "Adds a Query mode that starts with exactly one tool, query. A subagent that can see every tool and skill selects the best match: a tool becomes callable in the next step, and a skill's full instructions are returned in the result. Start a new session and pick Query mode in the mode picker.",
+    "detail": "docs/DETAIL.md"
+  }
+}

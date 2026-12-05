@@ -1,0 +1,41 @@
+{
+  "name": "@local/dsh-query-entry",
+  "version": "1.0.0",
+  "private": true,
+  "description": "查询模式：起始只暴露一个 query 入口；子代理从完整工具/技能目录中选出最合适的一个，直接加载进当前会话并回报名称与功能。",
+  "license": "MIT",
+  "author": "shuiyue369",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/shuiyue369/sparse-tool-invocation.git"
+  },
+  "homepage": "https://github.com/shuiyue369/sparse-tool-invocation#readme",
+  "keywords": [
+    "deepseek-harness",
+    "dsh",
+    "dsh-plugin",
+    "agent-preset",
+    "tool-catalog"
+  ],
+  "type": "module",
+  "exports": {
+    ".": "./entry.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "entry.js",
+    "index.js",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "docs",
+    "icon.svg",
+    "README.md",
+    "LICENSE"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  }
+}

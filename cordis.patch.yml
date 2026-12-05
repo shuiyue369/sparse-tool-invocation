@@ -1,0 +1,45 @@
+# query-entry —— 「查询模式」：一个只暴露单个 query 入口的 Agent Preset。
+#
+# 为什么做成 preset 而不是宿主常驻插件：
+#   工具目录是「按 agent 组合作用域」决定的。宿主平面的插件对每个模式都生效，
+#   无法只让某一个模式少看到工具；而 preset 的插件清单就是该模式的完整工具面。
+# 本模式只挂两样东西：persona 和 query 插件；插件自己注册唯一工具，
+#   并把宿主全局工具挡在这个 preset 作用域之外。
+#   于是这个模式的会话只看到 `query` 一个工具、也看不到 skill 目录；
+#   其他模式（创造模式/标准模式等）完全不受影响。
+#
+# 为什么子代理能「看到全部工具」：
+#   index.js 里的 query 工具用 ctx.subagents.startActivation 起一个独立子代理，
+#   并把 agentPreset 固定为 standard（或 config.childPreset 指定的模式）。
+#   子代理拥有那个模式完整的工具目录与技能目录，但它的可见范围是独立作用域，
+#   不会被本模式的 restrict 影响。
+#
+# 为什么用包名而不是相对路径 './index.js'：
+#   预设子插件树的解析基准是声明行（@deepseek-ai/dsh-agent-preset）所在 Loader
+#   上下文的 baseUrl，也就是 profile 目录，而不是本 bundle 的 patch 文件目录。
+#   相对路径会去找 $DSH_HOME/profiles/desktop/index.js，导致该行 "never started"。
+#   bundle 已作为 @local/dsh-query-entry 链接进 profile，裸包名能从 profile 的
+#   node_modules 正常解析到本包 exports["."]。
+- insert:
+    - id: preset-query-entry
+      name: '@deepseek-ai/dsh-agent-preset'
+      config:
+        id: query-entry
+        name: 查询模式
+        description: 只显示一个 query 入口：子代理在完整工具/技能目录里选出最合适的一个，回报名称、功能与关键参数。适合先问「这能做吗、该用哪个工具/技能」，不适合直接执行任务。
+        order: 5
+        plugins:
+          - id: persona
+            name: '@deepseek-ai/dsh-persona'
+            config:
+              prefix: >-
+                You are a capability navigator powered by the {{model}} model. In this mode you start with exactly one tool, `query`, and no skill catalog.
+
+                `query` selects the best matching tool or skill and loads it for this session. When it returns a tool, that tool is callable in your next step: call it directly to do the work. When it returns a skill, the skill's full instructions are included in the result: follow them.
+
+                Use `query` whenever a capability you need is not loaded yet. Once a capability is loaded, use it instead of querying for it again. Never claim you performed an action you did not take.
+          - id: query-entry
+            name: '@local/dsh-query-entry'
+            config:
+              toolName: query
+              childPreset: standard
